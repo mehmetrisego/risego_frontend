@@ -109,7 +109,7 @@ async function openWithdrawModal() {
                     } else if (reqAmount > WITHDRAW_FEE) {
                         const net = (reqAmount - WITHDRAW_FEE).toFixed(2).replace('.', ',');
                         if (netEl) { netEl.textContent = `Hesabınıza geçecek tutar: ${net} ₺  (${WITHDRAW_FEE} TL çekim ücreti düşülür)`; netEl.style.color = '#94a3b8'; }
-                        if (btn && (!status.cooldownUntil || status.canWithdraw !== false)) btn.disabled = false;
+                        if (btn) btn.disabled = status.success !== true || status.canWithdraw !== true;
                     } else {
                         if (netEl) { netEl.textContent = `Çekilecek tutar ${WITHDRAW_FEE} TL çekim ücretini karşılamıyor.`; netEl.style.color = '#ef4444'; }
                         if (btn) btn.disabled = true;
@@ -124,7 +124,14 @@ async function openWithdrawModal() {
         }
 
         // Bakım penceresi kontrolü (06:00–07:00)
-        if (status.maintenanceWindow) {
+        if (status.suspended || status.success !== true || (status.canWithdraw !== true && !status.cooldownUntil && !status.maintenanceWindow)) {
+            if (cooldownEl) {
+                cooldownEl.textContent = status.message || 'Çekim durumu doğrulanamadı. Lütfen daha sonra tekrar deneyiniz.';
+                cooldownEl.style.display = 'block';
+            }
+            if (btn) btn.disabled = true;
+        }
+        else if (status.maintenanceWindow) {
             if (cooldownEl) {
                 cooldownEl.textContent = '🛠️ Sistem bakımı: Sabah 06:00–07:00 arası para çekimi geçici olarak kapalıdır.';
                 cooldownEl.style.display = 'block';
