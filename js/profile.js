@@ -24,9 +24,6 @@ async function showProfilePage() {
         const stepPhone = document.getElementById('stepPhone');
         if (stepPhone) stepPhone.classList.remove('active');
         
-        const stepReg = document.getElementById('stepRegister');
-        if (stepReg) stepReg.classList.remove('active');
-        
         const stepCity = document.getElementById('stepCity');
         if (stepCity) stepCity.classList.add('active');
 
@@ -250,13 +247,6 @@ document.addEventListener('keydown', (e) => {
             e.preventDefault();
             const checkBtn = document.getElementById('checkPlateBtn');
             if (checkBtn && !checkBtn.disabled) checkPlate();
-            return;
-        }
-        const registerOtpModal = document.getElementById('registerOtpModal');
-        if (registerOtpModal && registerOtpModal.classList.contains('active')) {
-            e.preventDefault();
-            const btn = document.getElementById('registerOtpVerifyBtn');
-            if (btn && !btn.disabled) handleRegisterOtpVerify();
             return;
         }
     }

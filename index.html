@@ -77,77 +77,7 @@
                             <div class="spinner"></div>
                         </span>
                     </button>
-                    <button type="button" class="btn-register" onclick="goToRegister()">Kayıt Ol</button>
                     <div id="loginError" class="error-message"></div>
-                </div>
-
-                <!-- Step: Registration Form (hidden initially) -->
-                <div id="stepRegister" class="form-step">
-                    <div class="register-header">
-                        <button class="back-btn" onclick="backFromRegister()">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </button>
-                        <div class="selected-city-badge register-city-badge" id="registerCityBadge">
-                            <span id="registerCityText"></span>
-                        </div>
-                        <h3 class="register-title">Sürücü Kaydı</h3>
-                        <p class="register-subtitle">Parka katılmak için bilgilerinizi giriniz</p>
-                    </div>
-                    <form id="registerForm" class="register-form" onsubmit="handleRegister(event)">
-                        <div class="form-group">
-                            <label class="form-label" for="regFirstName">Ad</label>
-                            <input type="text" id="regFirstName" class="form-input" placeholder="Adınız" required
-                                maxlength="50">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="regLastName">Soyad</label>
-                            <input type="text" id="regLastName" class="form-input" placeholder="Soyadınız" required
-                                maxlength="50">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="regPhone">Telefon Numarası</label>
-                            <div class="phone-input-wrapper">
-                                <span class="phone-prefix">+90</span>
-                                <input type="tel" id="regPhone" class="form-input" placeholder="5XX XXX XX XX"
-                                    maxlength="13" required oninput="formatRegPhone(this)">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="regTcNo">TC Kimlik No</label>
-                            <input type="text" id="regTcNo" class="form-input"
-                                placeholder="11 haneli TC kimlik numarası" maxlength="11" required
-                                oninput="this.value = this.value.replace(/\D/g,'')" inputmode="numeric">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="regLicenseNo">Sürücü Belgesi Seri ve No</label>
-                            <input type="text" id="regLicenseNo" class="form-input" placeholder="Örn: A12345678"
-                                required maxlength="20">
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label class="form-label" for="regLicenseIssueDate">Belge Veriliş Tarihi</label>
-                                <input type="date" id="regLicenseIssueDate" class="form-input" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="regLicenseExpiryDate">Belge Geçerlilik Tarihi</label>
-                                <input type="date" id="regLicenseExpiryDate" class="form-input" required>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="regBirthDate">Doğum Tarihi</label>
-                            <input type="date" id="regBirthDate" class="form-input" required>
-                        </div>
-                        <div id="registerError" class="error-message"></div>
-                        <button type="submit" id="registerSubmitBtn" class="btn-primary">
-                            <span class="btn-text">Kayıt Ol</span>
-                            <span class="btn-loader" style="display:none">
-                                <div class="spinner"></div>
-                            </span>
-                        </button>
-                    </form>
                 </div>
 
                 <!-- Step 3: OTP Verification (hidden initially) -->
@@ -761,43 +691,6 @@
                     </span>
                 </button>
             </div>
-        </div>
-    </div>
-
-    <!-- Kayıt OTP Doğrulama Modal -->
-    <div id="registerOtpModal" class="modal">
-        <div class="modal-content modal-sm">
-            <button class="modal-close-btn" onclick="closeRegisterOtpModal()" title="Kapat">&times;</button>
-            <h3 class="modal-title">Doğrulama Kodu</h3>
-            <p class="modal-text" id="registerOtpPhoneText">+90 5XX XXX XX XX numarasına gönderilen kodu giriniz</p>
-            <div class="otp-inputs register-otp-inputs">
-                <input type="text" class="otp-input" maxlength="1" data-index="0" inputmode="numeric" pattern="[0-9]*"
-                    autocomplete="one-time-code" oninput="handleRegisterOtpInput(this)"
-                    onkeydown="handleRegisterOtpKeydown(event, this)" onpaste="handleRegisterOtpPaste(event)">
-                <input type="text" class="otp-input" maxlength="1" data-index="1" inputmode="numeric" pattern="[0-9]*"
-                    oninput="handleRegisterOtpInput(this)" onkeydown="handleRegisterOtpKeydown(event, this)"
-                    onpaste="handleRegisterOtpPaste(event)">
-                <input type="text" class="otp-input" maxlength="1" data-index="2" inputmode="numeric" pattern="[0-9]*"
-                    oninput="handleRegisterOtpInput(this)" onkeydown="handleRegisterOtpKeydown(event, this)"
-                    onpaste="handleRegisterOtpPaste(event)">
-                <input type="text" class="otp-input" maxlength="1" data-index="3" inputmode="numeric" pattern="[0-9]*"
-                    oninput="handleRegisterOtpInput(this)" onkeydown="handleRegisterOtpKeydown(event, this)"
-                    onpaste="handleRegisterOtpPaste(event)">
-                <input type="text" class="otp-input" maxlength="1" data-index="4" inputmode="numeric" pattern="[0-9]*"
-                    oninput="handleRegisterOtpInput(this)" onkeydown="handleRegisterOtpKeydown(event, this)"
-                    onpaste="handleRegisterOtpPaste(event)">
-                <input type="text" class="otp-input" maxlength="1" data-index="5" inputmode="numeric" pattern="[0-9]*"
-                    oninput="handleRegisterOtpInput(this)" onkeydown="handleRegisterOtpKeydown(event, this)"
-                    onpaste="handleRegisterOtpPaste(event)">
-            </div>
-            <div id="registerOtpError" class="error-message"></div>
-            <button type="button" id="registerOtpVerifyBtn" class="btn-primary btn-sm"
-                onclick="handleRegisterOtpVerify()" disabled>
-                <span class="btn-text">Doğrula</span>
-                <span class="btn-loader" style="display:none">
-                    <div class="spinner"></div>
-                </span>
-            </button>
         </div>
     </div>
 

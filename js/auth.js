@@ -64,7 +64,6 @@ function handleCitySelect() {
 function changeCity() {
     selectedCity = '';
     document.getElementById('stepPhone').classList.remove('active');
-    document.getElementById('stepRegister').classList.remove('active');
     document.getElementById('stepCity').classList.add('active');
     document.getElementById('citySelect').value = '';
     document.getElementById('phoneInput').value = '';
@@ -250,179 +249,6 @@ async function handleResendOTP() {
     }
 }
 
-// ─── Registration Flow ─────────────────────────────────────────────────────
-function goToRegister() {
-    if (!selectedCity) return;
-    document.getElementById('stepPhone').classList.remove('active');
-    document.getElementById('stepRegister').classList.add('active');
-    document.getElementById('registerCityText').textContent = selectedCity;
-    document.getElementById('registerError').textContent = '';
-    const phoneInput = document.getElementById('phoneInput').value.replace(/\D/g, '');
-    if (phoneInput.length === 10) {
-        document.getElementById('regPhone').value = formatPhoneForDisplay(phoneInput);
-    }
-    document.getElementById('regFirstName').focus();
-}
-
-function backFromRegister() {
-    document.getElementById('stepRegister').classList.remove('active');
-    document.getElementById('stepPhone').classList.add('active');
-    document.getElementById('registerError').textContent = '';
-}
-
-async function handleRegister(event) {
-    event.preventDefault();
-    const firstName         = document.getElementById('regFirstName').value.trim();
-    const lastName          = document.getElementById('regLastName').value.trim();
-    const regPhoneRaw       = document.getElementById('regPhone').value.replace(/\D/g, '');
-    const tcNo              = document.getElementById('regTcNo').value.trim();
-    const licenseNo         = document.getElementById('regLicenseNo').value.trim();
-    const licenseIssueDate  = document.getElementById('regLicenseIssueDate').value;
-    const licenseExpiryDate = document.getElementById('regLicenseExpiryDate').value;
-    const birthDate         = document.getElementById('regBirthDate').value;
-    const errorEl           = document.getElementById('registerError');
-    const btn               = document.getElementById('registerSubmitBtn');
-    const btnText           = btn.querySelector('.btn-text');
-    const btnLoader         = btn.querySelector('.btn-loader');
-
-    if (regPhoneRaw.length !== 10) { errorEl.textContent = 'Geçerli bir telefon numarası giriniz (10 hane).'; return; }
-    if (tcNo.length !== 11)        { errorEl.textContent = 'TC kimlik numarası 11 haneli olmalıdır.'; return; }
-
-    btnText.style.display = 'none';
-    btnLoader.style.display = 'flex';
-    btn.disabled = true;
-    errorEl.textContent = '';
-
-    try {
-        const normalizedPhone = '+90' + regPhoneRaw;
-        const response = await fetch(`${API_BASE}/drivers/register/request-otp`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                firstName, lastName, phone: normalizedPhone, city: selectedCity,
-                taxIdentificationNumber: tcNo, driverLicenseNumber: licenseNo,
-                driverLicenseIssueDate: licenseIssueDate, driverLicenseExpiryDate: licenseExpiryDate,
-                birthDate, country: 'tur'
-            })
-        });
-        const data = await response.json();
-        if (data.success) {
-            phoneNumber = normalizedPhone;
-            showRegisterOtpModal(normalizedPhone);
-            backFromRegister();
-        } else {
-            errorEl.textContent = data.message || 'Kod gönderilemedi. Lütfen tekrar deneyin.';
-        }
-    } catch (error) {
-        errorEl.textContent = 'Sunucuya bağlanılamadı. Lütfen tekrar deneyin.';
-        console.error('Register error:', error);
-    } finally {
-        btnText.style.display = 'inline';
-        btnLoader.style.display = 'none';
-        btn.disabled = false;
-    }
-}
-
-// ─── Register OTP Modal ────────────────────────────────────────────────────
-function showRegisterOtpModal(phone) {
-    document.getElementById('registerOtpPhoneText').textContent =
-        `${formatPhoneDisplay(phone)} numarasına gönderilen kodu giriniz`;
-    document.getElementById('registerOtpError').textContent = '';
-    document.getElementById('registerOtpVerifyBtn').disabled = true;
-    document.querySelectorAll('#registerOtpModal .otp-input').forEach(inp => { inp.value = ''; inp.classList.remove('filled'); });
-    document.getElementById('registerOtpModal').classList.add('active');
-    setTimeout(() => document.querySelector('#registerOtpModal .otp-input[data-index="0"]')?.focus(), 200);
-}
-
-function closeRegisterOtpModal() {
-    document.getElementById('registerOtpModal').classList.remove('active');
-    document.getElementById('registerOtpError').textContent = '';
-}
-
-function handleRegisterOtpInput(input) {
-    const val = input.value.replace(/\D/g, '');
-    input.value = val ? val[0] : '';
-    input.classList.toggle('filled', !!input.value);
-    const index = parseInt(input.dataset.index);
-    if (input.value && index < 5) {
-        const next = document.querySelector(`#registerOtpModal .otp-input[data-index="${index + 1}"]`);
-        if (next) next.focus();
-    }
-    checkRegisterOtpComplete();
-}
-
-function handleRegisterOtpKeydown(event, input) {
-    const index = parseInt(input.dataset.index);
-    if (event.key === 'Backspace' && !input.value && index > 0) {
-        const prev = document.querySelector(`#registerOtpModal .otp-input[data-index="${index - 1}"]`);
-        if (prev) { prev.value = ''; prev.classList.remove('filled'); prev.focus(); }
-    }
-}
-
-function handleRegisterOtpPaste(event) {
-    event.preventDefault();
-    const pasted = (event.clipboardData?.getData('text') || '').replace(/\D/g, '').substring(0, 6);
-    const inputs = document.querySelectorAll('#registerOtpModal .otp-input');
-    let i = 0;
-    for (const inp of inputs) { inp.value = pasted[i] || ''; inp.classList.toggle('filled', !!inp.value); i++; }
-    if (pasted.length > 0) inputs[Math.min(pasted.length, 5)].focus();
-    checkRegisterOtpComplete();
-}
-
-function checkRegisterOtpComplete() {
-    document.getElementById('registerOtpVerifyBtn').disabled = getRegisterOtpValue().length < 6;
-}
-
-function getRegisterOtpValue() {
-    let otp = '';
-    document.querySelectorAll('#registerOtpModal .otp-input').forEach(inp => { otp += inp.value; });
-    return otp;
-}
-
-async function handleRegisterOtpVerify() {
-    const otp = getRegisterOtpValue();
-    if (otp.length !== 6) return;
-    const btn       = document.getElementById('registerOtpVerifyBtn');
-    const btnText   = btn.querySelector('.btn-text');
-    const btnLoader = btn.querySelector('.btn-loader');
-    const errorEl   = document.getElementById('registerOtpError');
-
-    btnText.style.display = 'none';
-    btnLoader.style.display = 'flex';
-    btn.disabled = true;
-    errorEl.textContent = '';
-
-    try {
-        const response = await fetch(`${API_BASE}/drivers/register/verify`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phone: phoneNumber, otp })
-        });
-        const data = await response.json();
-        if (data.success) {
-            currentDriverData = data.driver;
-            if (data.sessionToken) {
-                localStorage.setItem(SESSION_KEY, data.sessionToken);
-                localStorage.setItem(CITY_KEY, selectedCity);
-                localStorage.setItem(PHONE_KEY, phoneNumber);
-            }
-            closeRegisterOtpModal();
-            showProfilePage();
-        } else {
-            errorEl.textContent = data.message || 'Geçersiz doğrulama kodu.';
-            document.querySelectorAll('#registerOtpModal .otp-input').forEach(inp => { inp.value = ''; inp.classList.remove('filled'); });
-            document.querySelector('#registerOtpModal .otp-input[data-index="0"]')?.focus();
-            btn.disabled = false;
-        }
-    } catch (error) {
-        errorEl.textContent = 'Sunucuya bağlanılamadı. Lütfen tekrar deneyin.';
-        btn.disabled = false;
-    } finally {
-        btnText.style.display = 'inline';
-        btnLoader.style.display = 'none';
-    }
-}
-
 // ─── Logout ────────────────────────────────────────────────────────────────
 function handleLogout() {
     const token = localStorage.getItem(SESSION_KEY);
@@ -451,9 +277,7 @@ function handleLogout() {
     document.getElementById('loginPage').classList.add('active');
     document.getElementById('stepOTP').classList.remove('active');
     document.getElementById('stepPhone').classList.remove('active');
-    document.getElementById('stepRegister').classList.remove('active');
     document.getElementById('stepCity').classList.add('active');
-    closeRegisterOtpModal();
 
     const campaignEl = document.getElementById('profileCampaignText');
     if (campaignEl) campaignEl.textContent = 'Yükleniyor...';

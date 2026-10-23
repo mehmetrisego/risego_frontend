@@ -136,14 +136,3 @@ function formatPhoneForDisplay(val) {
     if (val.length <= 8) return val.substring(0, 3) + ' ' + val.substring(3, 6) + ' ' + val.substring(6, 8);
     return val.substring(0, 3) + ' ' + val.substring(3, 6) + ' ' + val.substring(6, 8) + ' ' + val.substring(8, 10);
 }
-
-function formatRegPhone(input) {
-    let value = input.value.replace(/\D/g, '');
-    if (value.length > 10) value = value.substring(0, 10);
-    let formatted = '';
-    if (value.length > 0) formatted = value.substring(0, 3);
-    if (value.length > 3) formatted += ' ' + value.substring(3, 6);
-    if (value.length > 6) formatted += ' ' + value.substring(6, 8);
-    if (value.length > 8) formatted += ' ' + value.substring(8, 10);
-    input.value = formatted;
-}
