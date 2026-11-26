@@ -302,11 +302,18 @@ function renderWithdrawHistory(logs) {
         const date = new Date(log.created_at).toLocaleString('tr-TR', {
             day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
         });
-        let statusClass = 'status-pending', statusText = 'Bekliyor';
+        let statusClass = 'status-pending', statusText = 'İşleniyor';
         if (log.status === 'success')          { statusClass = 'status-success';      statusText = 'Tamamlandı'; }
         else if (log.status === 'bank_returned' || log.status === 'error' || log.status === 'refunded') {
             statusClass = 'status-error'; statusText = log.status === 'refunded' ? 'İade Edildi' : 'Başarısız';
         } else if (log.status === 'pending_bank') { statusClass = 'status-pending-bank'; statusText = 'Banka Onayında'; }
+        else if (log.status === 'yandex_failed') { statusClass = 'status-error'; statusText = 'Başarısız'; }
+        else if (log.status === 'admin_resolved') {
+            // Yönetici kararıyla sonuçlanan çekim: iade -> bakiyeye geri yüklendi, gönder -> bankaya iletildi.
+            if (log.admin_decision === 'refund')    { statusClass = 'status-error';   statusText = 'Bakiyenize İade Edildi'; }
+            else if (log.admin_decision === 'send') { statusClass = 'status-success'; statusText = 'Tamamlandı'; }
+            else                                    { statusClass = 'status-success'; statusText = 'Sonuçlandırıldı'; }
+        }
 
         const amountStr = parseFloat(log.amount).toFixed(2).replace('.', ',');
         html += `
